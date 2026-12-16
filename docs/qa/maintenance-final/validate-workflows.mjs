@@ -30,7 +30,8 @@ ok(run(jobs.e2e).includes('npx playwright test --project=${{ matrix.project }}')
 ok(jobs.deploy.if === "github.event_name != 'pull_request' && github.ref == 'refs/heads/main'", 'deploy condition: not a PR and ref is main');
 ok(!/always\(\)|failure\(\)|cancelled\(\)/.test(String(jobs.deploy.if)), 'deploy condition has no status override (implicit success())');
 const checkouts = Object.values(jobs).flatMap((j) => j.steps).filter((s) => String(s.uses).startsWith('actions/checkout'));
-ok(checkouts.length === 2 && checkouts.every((s) => s.with?.ref === '${{ github.sha }}'), 'every checkout pins github.sha (the same immutable revision)');
+ok(checkouts.length === 3 && checkouts.every((s) => s.with?.ref === '${{ github.sha }}'), 'every checkout (check, e2e, node-versions) pins github.sha (the same immutable revision)');
+ok(!('permissions' in jobs['node-versions']) && !JSON.stringify(jobs.deploy.needs).includes('node-versions'), 'node-versions job has no extra permissions and is not a deploy gate');
 ok(jobs.deploy.steps.every((s) => !String(s.uses ?? '').startsWith('actions/checkout')), 'deploy job checks out nothing (publishes the verified artifact only)');
 const up = jobs.check.steps.find((s) => String(s.uses).startsWith('actions/upload-pages-artifact'));
 ok(up && up.if.includes("refs/heads/main") && up.if.includes('pull_request'), 'verified build is packaged only on main (not PR)');

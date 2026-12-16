@@ -90,6 +90,29 @@ jobs:
           path: test-results/
           retention-days: 7
 
+  node-versions:
+    # The deployed build uses Node.js 22 (the check job). This job shows that the same commit also type-checks, passes
+    # the unit tests and builds on the newer supported lines from `engines` in package.json. Deploy does not wait for it.
+    name: Unit tests and build (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [24, 26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
   deploy:
     name: Deploy to GitHub Pages
     # Runs only if EVERY job listed in needs succeeded. A failed, cancelled or skipped check (including any
