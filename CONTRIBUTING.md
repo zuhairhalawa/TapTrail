@@ -4,6 +4,16 @@ Thanks for helping! TapTrail aims to stay small, private and easy for non-techni
 
 Everyone taking part is expected to follow the [code of conduct](CODE_OF_CONDUCT.md).
 
+## Reporting problems and proposing changes
+
+- **Bugs, confusing wording, accessibility problems, translation fixes, ideas:** open an issue at
+  <https://github.com/zuhairhalawa/TapTrail/issues>. Say which browser and device you used, what you did and what
+  happened. Use only made-up screenshots; never attach a real guide that contains private information.
+- **Security problems:** do not open an issue. Follow [SECURITY.md](SECURITY.md).
+- **Changes:** this project uses GitHub pull requests against `main`. For anything larger than a small fix, open an
+  issue first so the approach can be agreed before you write code. CI must pass (see below); it runs the same checks
+  on every pull request.
+
 ## Ground rules
 
 - **No backend, accounts, analytics or paid APIs.** Everything runs in the browser.
