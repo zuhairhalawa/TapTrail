@@ -99,7 +99,10 @@ CI ([workflow](.github/workflows/ci.yml)) runs all of this on every pull request
 
 ## Deployment
 
-GitHub Pages, deployed from the same GitHub Actions workflow that verifies the code ([workflow](.github/workflows/ci.yml)). The `Deploy to GitHub Pages` job runs only on `main` and only after typecheck, lint, unit tests, the production build, `npm audit` and all four browser legs (desktop, Firefox, WebKit, mobile) passed for the same commit; pull requests never deploy. Only that job gets `pages: write` and `id-token: write`; everything else is `contents: read`. Only the built static site (`dist/`) is published. Details and what still has to be confirmed on GitHub: [docs/release-workflow-risk.md](docs/release-workflow-risk.md). The app uses hash routes, so reloads work without server rewrites.
+GitHub Pages, deployed from the same GitHub Actions workflow that verifies the code ([workflow](.github/workflows/ci.yml)). The `Deploy to GitHub Pages` job runs only on `main` and only after typecheck, lint, unit tests, the production build, `npm audit` and all four browser legs (desktop, Firefox, WebKit, mobile) passed for the same commit; pull requests never deploy. Only that job gets `pages: write` and `id-token: write`; every other job in that workflow is `contents: read`. A separate
+[CodeQL workflow](.github/workflows/codeql.yml) analyses the code and the workflows and may only upload its results
+(`security-events: write`); the [OpenSSF Scorecard workflow](.github/workflows/scorecard.yml) may also request an
+OIDC token (`id-token: write`) to publish its result to the public Scorecard API. Neither can publish the site. Only the built static site (`dist/`) is published. Details and what still has to be confirmed on GitHub: [docs/release-workflow-risk.md](docs/release-workflow-risk.md). The app uses hash routes, so reloads work without server rewrites.
 
 ## Tech
 
@@ -119,7 +122,8 @@ React 19, TypeScript (strict), Vite, Tailwind CSS v4, IndexedDB via `idb`, Vites
 
 ## Contributing
 
-Issues and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first; the short version is "no backend, no tracking, user content is untrusted, tests for what you change". Report security problems privately as described in [SECURITY.md](SECURITY.md).
+Issues and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first; the short version is "no backend, no tracking, user content is untrusted, tests for what you change". Report security problems privately as described in [SECURITY.md](SECURITY.md). Everyone taking part follows the
+[code of conduct](CODE_OF_CONDUCT.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

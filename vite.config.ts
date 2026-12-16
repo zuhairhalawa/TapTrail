@@ -42,5 +42,14 @@ export default defineConfig({
     setupFiles: ['src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
+    // `npm run coverage`: measured and reported, deliberately without a threshold. Every source file under src/ counts,
+    // including files no unit test imports; the browser-only paths are covered by the Playwright suite instead.
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx,js}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/**/*.d.ts'],
+      reporter: ['text', 'json-summary'],
+      reportsDirectory: 'coverage',
+    },
   },
 });

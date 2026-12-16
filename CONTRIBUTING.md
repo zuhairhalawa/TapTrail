@@ -2,6 +2,18 @@
 
 Thanks for helping! TapTrail aims to stay small, private and easy for non-technical people to use.
 
+Everyone taking part is expected to follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Reporting problems and proposing changes
+
+- **Bugs, confusing wording, accessibility problems, translation fixes, ideas:** open an issue at
+  <https://github.com/zuhairhalawa/TapTrail/issues>. Say which browser and device you used, what you did and what
+  happened. Use only made-up screenshots; never attach a real guide that contains private information.
+- **Security problems:** do not open an issue. Follow [SECURITY.md](SECURITY.md).
+- **Changes:** this project uses GitHub pull requests against `main`. For anything larger than a small fix, open an
+  issue first so the approach can be agreed before you write code. CI must pass (see below); it runs the same checks
+  on every pull request.
+
 ## Ground rules
 
 - **No backend, accounts, analytics or paid APIs.** Everything runs in the browser.
@@ -26,6 +38,8 @@ npm run dev                       # http://localhost:5173/TapTrail/
 npm run typecheck
 npm run lint
 npm test              # unit + component tests (Vitest)
+npm run coverage      # optional: the same tests with v8 coverage (reported, no threshold)
+npm run test:workflows  # only if you change .github/workflows: no second path can publish or deploy the site
 npm run build
 npm run test:e2e      # builds, serves the production bundle, runs Playwright on Chromium, Firefox, WebKit and a phone profile
 ```
@@ -41,6 +55,15 @@ Add tests for behaviour you change. Security-relevant changes (import validation
 | `src/pages/`, `src/components/` | React UI |
 | `src/i18n/` | English and Arabic strings |
 | `e2e/` | Playwright tests (Chromium, Firefox, WebKit, mobile) and the README screenshot script |
+
+## Changelog and releases
+
+- Add a line under `Unreleased` in [CHANGELOG.md](CHANGELOG.md) for every change a user or contributor would notice.
+- A release bumps the version in `package.json`, `APP_VERSION` in `src/lib/exportHtml.ts`, the `app` string in
+  `stringifyProject` (`src/lib/validate.ts`), the version line in the README and `version` and `date-released` in
+  `CITATION.cff`, and moves the `Unreleased` entries to a dated section. `src/lib/version.test.ts` fails if one of the
+  first four is missed. Then tag `v<version>` on `main` and create the GitHub release with the changelog section as
+  its notes.
 
 ## Commit style
 
