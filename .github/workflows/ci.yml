@@ -113,6 +113,31 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  coverage:
+    # Unit-test coverage is measured and written to the run summary. It is information, not a gate: there is no
+    # threshold, and deploy does not wait for this job.
+    name: Unit test coverage (reported, not gated)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run coverage
+      - name: Add the coverage totals to the run summary
+        shell: bash
+        run: |
+          node -e '
+            const t = require("./coverage/coverage-summary.json").total;
+            const row = (k) => `| ${k} | ${t[k].covered}/${t[k].total} | ${t[k].pct}% |`;
+            console.log(["### Unit test coverage (Vitest, v8)", "", "| Metric | Covered | Percent |", "| --- | --- | --- |", row("statements"), row("branches"), row("functions"), row("lines")].join("\n"));
+          ' >> "$GITHUB_STEP_SUMMARY"
+
   deploy:
     name: Deploy to GitHub Pages
     # Runs only if EVERY job listed in needs succeeded. A failed, cancelled or skipped check (including any
