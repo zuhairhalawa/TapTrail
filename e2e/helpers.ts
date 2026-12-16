@@ -530,7 +530,11 @@ export async function installDbHold(page: Page): Promise<void> {
 export interface NavLog {
   /** location.hash after every hashchange, in order. */
   hashes: string[];
-  /** Every click/auxclick that reached the document (after the router's capture listener ran). */
+  /**
+   * Every click/auxclick that reached the document (after the router's capture listener ran).
+   * `ctrl` is true for the platform's "open in new tab" modifier: Ctrl on Windows and Linux, Cmd (Meta) on macOS,
+   * which is what Playwright's `ControlOrMeta` presses.
+   */
   clicks: { type: string; button: number; ctrl: boolean; prevented: boolean; href: string | null }[];
 }
 
@@ -544,7 +548,7 @@ export async function installNavLog(page: Page): Promise<void> {
       document.addEventListener(type, (e) => {
         const me = e as MouseEvent;
         const a = (me.target as Element).closest?.('a');
-        if (a) w.__nav.clicks.push({ type, button: me.button, ctrl: me.ctrlKey, prevented: me.defaultPrevented, href: a.getAttribute('href') });
+        if (a) w.__nav.clicks.push({ type, button: me.button, ctrl: me.ctrlKey || me.metaKey, prevented: me.defaultPrevented, href: a.getAttribute('href') });
       });
     }
   });
