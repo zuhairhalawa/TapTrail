@@ -30,7 +30,9 @@ history navigation and focus), and they run on three engines.
 
 ## What the workflow does now
 
-`pages.yml` was removed. `.github/workflows/ci.yml` is the only workflow and the only publishing path.
+`pages.yml` was removed. `.github/workflows/ci.yml` is the only publishing path. Other workflows may only analyse
+the code (CodeQL, OpenSSF Scorecard): `validate-workflows.mjs` checks that none of them uses a GitHub Pages action,
+requests the `pages` permission or `write-all`, or is triggered by `pull_request_target` or `workflow_run`.
 
 ```
 check  (Typecheck, lint, unit tests, build, npm audit; packages dist on main)
@@ -81,8 +83,8 @@ check  (Typecheck, lint, unit tests, build, npm audit; packages dist on main)
 ## What was verified locally, and what still needs GitHub
 
 Verified locally (structure only, no execution): the YAML parses; triggers, permissions, `needs`, the
-`deploy` condition, matrix contents, pinned checkouts and the single-workflow property are asserted by
-`validate-workflows.mjs`. The success/failure/cancel/skipped table above is a hand-written model of GitHub's
+`deploy` condition, matrix contents, pinned checkouts, SHA-pinned actions and the single-publishing-path property
+are asserted by `validate-workflows.mjs`. The success/failure/cancel/skipped table above is a hand-written model of GitHub's
 documented `needs` / implicit `success()` semantics; it was not produced by GitHub.
 
 Still release gates, to be checked after an authorized push (nothing was pushed, merged, tagged or deployed

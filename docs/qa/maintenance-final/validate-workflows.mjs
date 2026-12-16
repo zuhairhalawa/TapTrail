@@ -12,7 +12,16 @@ const ok = (c, m) => { console.log(`${c ? 'PASS' : 'FAIL'}  ${m}`); if (!c) fail
 console.log('workflow files:', files.join(', '));
 const wf = docs['ci.yml'];
 const jobs = wf.jobs;
-ok(files.length === 1 && files[0] === 'ci.yml', 'exactly one workflow file (no second publishing path)');
+// Other workflows may analyse the code (CodeQL, Scorecard) but must never be able to publish the site.
+ok(files.includes('ci.yml'), 'ci.yml exists');
+const PAGES_ACTION = /^actions\/(deploy-pages|configure-pages|upload-pages-artifact)@/;
+const perms = (p) => (typeof p === 'string' ? p : JSON.stringify(p ?? {}));
+for (const [f, d] of Object.entries(docs).filter(([f]) => f !== 'ci.yml')) {
+  const js = Object.values(d.jobs);
+  ok(!js.some((j) => (j.steps ?? []).some((s) => PAGES_ACTION.test(String(s.uses ?? '')))), `${f}: uses no GitHub Pages action (no second publishing path)`);
+  ok(![d.permissions, ...js.map((j) => j.permissions)].some((p) => /write-all|"pages"/.test(perms(p))), `${f}: requests no pages permission and no write-all`);
+  ok(!['pull_request_target', 'workflow_run'].some((t) => t in (d.on ?? {})), `${f}: no pull_request_target / workflow_run trigger`);
+}
 ok(Object.keys(wf.on).sort().join() === 'pull_request,push,workflow_dispatch', 'triggers are pull_request, push, workflow_dispatch (no pull_request_target / workflow_run)');
 ok(JSON.stringify(wf.on.push.branches) === '["main"]', 'push trigger limited to main');
 ok(JSON.stringify(wf.permissions) === '{"contents":"read"}', 'workflow default permissions: contents: read only');
