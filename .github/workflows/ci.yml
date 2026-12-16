@@ -48,6 +48,10 @@ jobs:
         run: npm run lint
       - name: Unit and component tests
         run: npm test
+      # validate-workflows.mjs and its security regression tests: no workflow other than this one can publish or deploy
+      # the site, and this one keeps its gates (docs/release-workflow-risk.md).
+      - name: Workflow security checks
+        run: npm run test:workflows
       - name: Production build
         run: npm run build # base path is /TapTrail/ (see vite.config.ts); no secrets or API keys are used
       - name: Dependency audit (fails on known vulnerabilities)

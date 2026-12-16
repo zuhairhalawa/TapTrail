@@ -39,6 +39,7 @@ npm run typecheck
 npm run lint
 npm test              # unit + component tests (Vitest)
 npm run coverage      # optional: the same tests with v8 coverage (reported, no threshold)
+npm run test:workflows  # only if you change .github/workflows: no second path can publish or deploy the site
 npm run build
 npm run test:e2e      # builds, serves the production bundle, runs Playwright on Chromium, Firefox, WebKit and a phone profile
 ```

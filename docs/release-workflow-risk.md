@@ -31,8 +31,38 @@ history navigation and focus), and they run on three engines.
 ## What the workflow does now
 
 `pages.yml` was removed. `.github/workflows/ci.yml` is the only publishing path. Other workflows may only analyse
-the code (CodeQL, OpenSSF Scorecard): `validate-workflows.mjs` checks that none of them uses a GitHub Pages action,
-requests the `pages` permission or `write-all`, or is triggered by `pull_request_target` or `workflow_run`.
+the code (CodeQL, OpenSSF Scorecard). `validate-workflows.mjs` checks, for every workflow other than `ci.yml`, that it:
+
+* uses no GitHub Pages action (`deploy-pages`, `upload-pages-artifact`, `configure-pages`, in any letter case, as a
+  step or reusable workflow);
+* has no `pull_request_target` or `workflow_run` trigger, whether `on:` is a mapping, a list or a string;
+* declares permissions for every job, so nothing depends on the repository's default token permissions;
+* writes nothing except `security-events` (code-scanning results) and `id-token` (an OIDC token, which cannot deploy
+  Pages without `pages: write`). `pages`, `contents`, `actions`, `deployments`, `write-all` and every other write scope
+  are refused, so another workflow can neither publish nor change `main` and then start the real deploy.
+
+It also fails if `ci.yml` is missing or renamed, and if any job in `ci.yml` other than `deploy` declares permissions.
+`validate-workflows.test.mjs` holds the security regression tests for these rules (27 cases: three controls that must
+pass, 24 unauthorised changes that must fail). CI runs both in the `check` job (`npm run test:workflows`), so a pull
+request that adds a second publishing path fails the check that gates the deploy.
+
+### What the validator cannot see, and the setting that covers it
+
+The validator reads the workflow files of the commit it runs on. These cases are outside what a file check can
+prove; the repository setting next to each is what closes it (state read on 2026-12-16 with `gh api`, GET only).
+
+| Case | Why the validator cannot catch it | Setting that closes it | State on 2026-12-16 |
+|---|---|---|---|
+| A workflow that exists only on another branch, run by a push to that branch or a manual run on it | That branch's files are never validated on `main`, and its own CI can be edited by the same change | Environment `github-pages`, deployment branches: `main` only. This binds jobs that declare `environment: github-pages`; whether the Pages API also refuses a deployment from a job that declares no environment was not tested, because testing it means deploying | Set: custom policy, one rule, `main` |
+| A pull request from a branch of this repository that adds a publishing workflow | `pull_request` runs the pull request's own workflow files, so the added file runs before review; the validator only fails the check | The same environment rule; only the owner can push branches here. Pull requests from forks get a read-only token and no secrets | Set (see above); no other collaborators |
+| A change that also edits `ci.yml`, the validator or its tests | A reviewer has to notice; the rules can be rewritten in the same commit | Ruleset on `main`: require a pull request and the status check `Typecheck, lint, unit tests, build` (it runs `npm run test:workflows`) | The ruleset blocks force pushes and deletion only; no required checks |
+| A direct push to `main` that adds a publishing workflow | The added workflow runs on that same push; the validator fails only afterwards | The same ruleset: require a pull request before merging | Not required |
+| Pages published from a branch instead of from Actions | A push to `gh-pages` (or another branch) would publish; the validator refuses `contents: write` in other workflows but cannot see the setting | Settings, Pages, Source: GitHub Actions | `build_type: workflow` |
+| Default token permissions set to read and write | Every workflow here declares permissions, and the validator requires that, but a new file only fails CI after it has run | Settings, Actions, General, Workflow permissions: read repository contents; "Allow GitHub Actions to create and approve pull requests" off | `read`; approval off |
+| A personal access token, deploy key or app key stored as a secret | It can publish through the API whatever the token permissions say; the validator does not inspect secrets | Store no write-capable credential as an Actions secret | 0 Actions secrets, 0 variables, 0 webhooks |
+| What a pinned third-party action or reusable workflow does internally | The validator sees only its name and SHA | Bounded by the permission rules above; optionally Settings, Actions, General: require actions to be pinned to a full-length commit SHA | Not required by setting (the validator checks pinning) |
+
+None of these settings was changed in this work; they are the owner's decision.
 
 ```
 check  (Typecheck, lint, unit tests, build, npm audit; packages dist on main)
@@ -84,7 +114,8 @@ check  (Typecheck, lint, unit tests, build, npm audit; packages dist on main)
 
 Verified locally (structure only, no execution): the YAML parses; triggers, permissions, `needs`, the
 `deploy` condition, matrix contents, pinned checkouts, SHA-pinned actions and the single-publishing-path property
-are asserted by `validate-workflows.mjs`. The success/failure/cancel/skipped table above is a hand-written model of GitHub's
+are asserted by `validate-workflows.mjs`, and `validate-workflows.test.mjs` shows that it rejects each unauthorised
+change listed above. The success/failure/cancel/skipped table above is a hand-written model of GitHub's
 documented `needs` / implicit `success()` semantics; it was not produced by GitHub.
 
 Still release gates, to be checked after an authorized push (nothing was pushed, merged, tagged or deployed

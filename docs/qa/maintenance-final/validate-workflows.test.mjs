@@ -3,7 +3,7 @@
 //
 // Each case copies this repository's real workflow files into a temporary repository, adds or changes one file the way
 // an unauthorised change would, runs the validator on it and expects it to exit non-zero with a FAIL line that names
-// the offending file. The control cases show that the real workflows, a read-only workflow and an analysis workflow
+// the offending file (or, for a change inside ci.yml, the rule it breaks). The control cases show that the real workflows, a read-only workflow and an analysis workflow
 // still pass, so a failure is caused by the change under test and not by the fixture.
 //
 // Run: npm run test:workflows (or node --test docs/qa/maintenance-final/validate-workflows.test.mjs).
@@ -51,15 +51,15 @@ function validate(change) {
 const add = (name, text) => (dir) => writeFileSync(join(dir, name), text);
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-function assertRejected(result, file) {
+function assertRejected(result, named) {
   assert.notEqual(result.status, 0, `the validator must fail, but exited ${result.status}:\n${result.out}`);
-  assert.match(result.out, new RegExp(`^FAIL\\s.*${escape(file)}`, 'm'), `no FAIL line names ${file}:\n${result.out}`);
+  assert.match(result.out, new RegExp(`^FAIL\\s.*${escape(named)}`, 'm'), `no FAIL line names ${named}:\n${result.out}`);
 }
 
 const header = (on, permissions = 'permissions:\n  contents: read\n') => `name: Unauthorised\non:\n${on}\n${permissions}`;
 const PUSH = '  push:\n    branches: [main]';
 
-// Each entry: [description, file the FAIL line must name, change].
+// Each entry: [description, what the FAIL line must name, change].
 const attacks = [
   // A second workflow that holds what a Pages deployment needs: pages: write and an OIDC token.
   [
@@ -264,6 +264,32 @@ jobs:
     'ci.yml',
     (dir) => renameSync(join(dir, 'ci.yml'), join(dir, 'pipeline.yml')),
   ],
+  // An extra job inside ci.yml (jobs is its last key, so appending adds a job).
+  [
+    'an extra job in ci.yml with contents: write and a push to gh-pages',
+    'ci.yml',
+    (dir) => writeFileSync(join(dir, 'ci.yml'), `${readFileSync(join(dir, 'ci.yml'), 'utf8')}
+  publish-branch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - run: git push origin HEAD:gh-pages
+`),
+  ],
+  [
+    'an extra job in ci.yml with pages: write and id-token: write that skips the gates',
+    'deploy job',
+    (dir) => writeFileSync(join(dir, 'ci.yml'), `${readFileSync(join(dir, 'ci.yml'), 'utf8')}
+  quick-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - uses: ${DEPLOY_PAGES}
+`),
+  ],
 ];
 
 test('control: the repository workflows pass unchanged', () => {
@@ -296,6 +322,6 @@ test('control: an analysis workflow with security-events: write and id-token: wr
   assert.equal(r.status, 0, r.out);
 });
 
-for (const [description, file, change] of attacks) {
-  test(`rejects: ${description}`, () => assertRejected(validate(change), file));
+for (const [description, named, change] of attacks) {
+  test(`rejects: ${description}`, () => assertRejected(validate(change), named));
 }

@@ -30,7 +30,9 @@ release, and the site at <https://zuhairhalawa.github.io/TapTrail/> is deployed 
 
 - Every GitHub Action is pinned to a full commit SHA, and checkouts no longer persist the token.
   `validate-workflows.mjs` checks both. It now also allows analysis workflows next to `ci.yml`, while checking that
-  none of them can publish to GitHub Pages.
+  none of them can publish to GitHub Pages or change `main`: they must declare their permissions, may write only
+  code-scanning results and an OIDC token, use no Pages action and have no `pull_request_target` or `workflow_run`
+  trigger. Security regression tests for these rules (`npm run test:workflows`) run in CI.
 
 ## [0.1.1] - 2026-10-29
 
