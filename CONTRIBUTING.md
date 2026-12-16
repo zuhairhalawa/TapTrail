@@ -2,6 +2,8 @@
 
 Thanks for helping! TapTrail aims to stay small, private and easy for non-technical people to use.
 
+Everyone taking part is expected to follow the [code of conduct](CODE_OF_CONDUCT.md).
+
 ## Ground rules
 
 - **No backend, accounts, analytics or paid APIs.** Everything runs in the browser.
