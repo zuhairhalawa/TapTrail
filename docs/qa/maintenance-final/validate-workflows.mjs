@@ -36,6 +36,10 @@ const up = jobs.check.steps.find((s) => String(s.uses).startsWith('actions/uploa
 ok(up && up.if.includes("refs/heads/main") && up.if.includes('pull_request'), 'verified build is packaged only on main (not PR)');
 ok(wf.concurrency['cancel-in-progress'] === "${{ github.event_name == 'pull_request' }}", 'only pull-request runs may be cancelled by concurrency');
 ok(jobs.check.name === 'Typecheck, lint, unit tests, build' && jobs.e2e.name === 'Browser tests (${{ matrix.project }})', 'existing job names preserved');
+const uses = Object.values(docs).flatMap((d) => Object.values(d.jobs).flatMap((j) => (j.steps ?? []).map((s) => s.uses).filter(Boolean)));
+const unpinned = uses.filter((u) => !/^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/.test(u));
+ok(uses.length > 0 && unpinned.length === 0, `every action in every workflow is pinned to a full commit SHA${unpinned.length ? ': ' + unpinned.join(', ') : ''}`);
+ok(checkouts.every((s) => s.with?.['persist-credentials'] === false), 'checkouts do not persist the token in .git/config');
 
 // Model of the gate (documents intent; GitHub evaluates the real thing): deploy runs iff its `if` holds AND all needs succeeded.
 const gate = ({ event, ref, check, legs }) => {

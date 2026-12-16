@@ -62,8 +62,10 @@ check  (Typecheck, lint, unit tests, build, npm audit; packages dist on main)
   Actual GitHub execution of this workflow is still a later, separately authorized release gate.
 * **Names.** Job names (`Typecheck, lint, unit tests, build`, `Browser tests (<project>)`) are unchanged, so
   existing required-status-check settings keep matching. The new job is `Deploy to GitHub Pages`.
-* Action versions are unchanged (`checkout@v7`, `setup-node@v7`, `upload-artifact@v7`,
-  `upload-pages-artifact@v5`, `configure-pages@v6`, `deploy-pages@v5`).
+* Actions are pinned to full commit SHAs of the releases they were already using (`checkout` v7.0.1,
+  `setup-node` v7.2.0, `upload-artifact` v7.0.2, `upload-pages-artifact` v5.0.0, `configure-pages` v6.0.0,
+  `deploy-pages` v5.0.1), so a moved tag cannot change what runs. Checkouts use `persist-credentials: false`.
+  `validate-workflows.mjs` checks both.
 
 ### Outcome by case
 
