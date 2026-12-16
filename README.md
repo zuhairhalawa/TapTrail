@@ -123,7 +123,7 @@ React 19, TypeScript (strict), Vite, Tailwind CSS v4, IndexedDB via `idb`, Vites
 ## Contributing
 
 Issues and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first; the short version is "no backend, no tracking, user content is untrusted, tests for what you change". Report security problems privately as described in [SECURITY.md](SECURITY.md). Everyone taking part follows the
-[code of conduct](CODE_OF_CONDUCT.md).
+[code of conduct](CODE_OF_CONDUCT.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

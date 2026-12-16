@@ -55,6 +55,15 @@ Add tests for behaviour you change. Security-relevant changes (import validation
 | `src/i18n/` | English and Arabic strings |
 | `e2e/` | Playwright tests (Chromium, Firefox, WebKit, mobile) and the README screenshot script |
 
+## Changelog and releases
+
+- Add a line under `Unreleased` in [CHANGELOG.md](CHANGELOG.md) for every change a user or contributor would notice.
+- A release bumps the version in `package.json`, `APP_VERSION` in `src/lib/exportHtml.ts`, the `app` string in
+  `stringifyProject` (`src/lib/validate.ts`), the version line in the README and `version` and `date-released` in
+  `CITATION.cff`, and moves the `Unreleased` entries to a dated section. `src/lib/version.test.ts` fails if one of the
+  first four is missed. Then tag `v<version>` on `main` and create the GitHub release with the changelog section as
+  its notes.
+
 ## Commit style
 
 Short imperative subject line, e.g. `Fix hotspot resize near image edge`.
