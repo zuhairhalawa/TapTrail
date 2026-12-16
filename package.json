@@ -22,6 +22,7 @@
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "test:workflows": "node --test docs/qa/maintenance-final/validate-workflows.test.mjs",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "dependencies": {
