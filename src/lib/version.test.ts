@@ -28,6 +28,8 @@ describe('version strings match package.json', () => {
   });
 
   it('the version line in the README', () => {
-    expect(read('README.md')).toMatch(new RegExp(`^Version ${pkgVersion.replace(/\./g, '\\.')} · `, 'm'));
+    // Escape every regular-expression character, not only the dots, so the version is matched literally.
+    const literal = pkgVersion.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    expect(read('README.md')).toMatch(new RegExp(`^Version ${literal} · `, 'm'));
   });
 });
