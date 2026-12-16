@@ -68,7 +68,9 @@ Semantic markup, visible keyboard focus, keyboard-operable tap areas and viewer,
 
 ## Run it locally
 
-Requires Node.js 20+.
+Requires Node.js 22.22.2 or later on the 22 line, 24.15.0 or later on the 24 line, or 26 and newer (the range in
+`engines` in `package.json`). The test tools (Vitest 5, jsdom 30) do not support Node.js 20, which reached end of life
+on 2026-04-30.
 
 ```bash
 npm install

@@ -12,6 +12,8 @@ Thanks for helping! TapTrail aims to stay small, private and easy for non-techni
 
 ## Setup
 
+You need git and Node.js 22.22.2+, 24.15.0+ or 26+ (see `engines` in `package.json`).
+
 ```bash
 npm install
 npx playwright install chromium firefox webkit   # only needed for browser tests
