@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+title: TapTrail
+abstract: >-
+  Browser-only web application that turns screenshots into interactive, click-through
+  tutorials. Guides are exported as one self-contained HTML file that works offline,
+  with manual redaction painted into the image pixels. No server, account or analytics.
+authors:
+  - family-names: Halawa
+    given-names: Zuhair
+repository-code: "https://github.com/zuhairhalawa/TapTrail"
+url: "https://zuhairhalawa.github.io/TapTrail/"
+license: MIT
+version: 0.1.1
+date-released: "2026-10-29"
+keywords:
+  - interactive tutorial
+  - screenshots
+  - offline
+  - privacy
+  - redaction
+  - web application
